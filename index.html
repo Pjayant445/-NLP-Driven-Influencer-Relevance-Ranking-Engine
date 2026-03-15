@@ -90,6 +90,8 @@ select option{background:#15151f}
 .inf-head{display:flex;align-items:center;gap:10px;margin-bottom:6px;flex-wrap:wrap}
 .avatar{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:700;font-size:14px;flex-shrink:0}
 .username{font-family:'Syne',sans-serif;font-size:15px;font-weight:700}
+.ig-link{font-size:11px;color:var(--accent);text-decoration:none;font-weight:600;letter-spacing:.3px;transition:opacity .15s}
+.ig-link:hover{opacity:.7}
 .cat-tag{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:3px 9px;border-radius:4px;background:var(--faint);color:var(--muted)}
 .inf-bio{font-size:13px;color:var(--muted);margin-bottom:10px;line-height:1.55}
 .inf-caption{font-size:12px;color:#3d3d55;font-style:italic;border-left:2px solid var(--border);padding-left:10px;margin-bottom:12px;line-height:1.5}
@@ -240,7 +242,10 @@ function cardHTML(inf, i){
     <div class="inf-body">
       <div class="inf-head">
         <div class="avatar" style="background:${color};color:#aaa">${initials(inf.username)}</div>
-        <div class="username">@${inf.username}</div>
+        <div>
+          <div class="username">@${inf.username}</div>
+          <a class="ig-link" href="https://instagram.com/${inf.username}" target="_blank" rel="noopener">View on Instagram ↗</a>
+        </div>
         <span class="cat-tag">${inf.category}</span>
       </div>
       <div class="inf-bio">${inf.bio||'No bio available'}</div>
