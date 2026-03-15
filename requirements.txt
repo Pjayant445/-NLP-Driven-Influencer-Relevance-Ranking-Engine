@@ -1,0 +1,6 @@
+flask
+flask-cors
+instaloader
+sentence-transformers
+scikit-learn
+numpy

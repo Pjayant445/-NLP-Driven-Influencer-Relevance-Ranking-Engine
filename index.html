@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Influencer Match Engine</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#09090f;--surface:#111118;--card:#15151f;--border:#1f1f30;
+  --accent:#ff5c35;--accent2:#ff9500;--text:#efefef;--muted:#60607a;--faint:#2a2a3a;
+  --green:#22c97a;--yellow:#f5c842;--red:#e84545;--blue:#4a9eff;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh}
+
+/* grid bg */
+body::before{content:'';position:fixed;inset:0;background-image:radial-gradient(circle at 20% 20%,rgba(255,92,53,.04) 0,transparent 50%),radial-gradient(circle at 80% 80%,rgba(74,158,255,.04) 0,transparent 50%);pointer-events:none;z-index:0}
+
+.wrap{max-width:860px;margin:0 auto;padding:56px 24px 80px;position:relative;z-index:1}
+
+/* Header */
+header{text-align:center;margin-bottom:52px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;background:rgba(255,92,53,.1);border:1px solid rgba(255,92,53,.25);border-radius:99px;padding:6px 16px;font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:20px}
+.eyebrow::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--accent);animation:pulse 1.5s ease infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+h1{font-family:'Syne',sans-serif;font-size:clamp(2rem,5.5vw,3.6rem);font-weight:800;letter-spacing:-2.5px;line-height:1.05;margin-bottom:14px}
+h1 em{font-style:normal;color:var(--accent)}
+.sub{color:var(--muted);font-size:15px;max-width:440px;margin:0 auto;line-height:1.65}
+
+/* Cards */
+.panel{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:28px 32px;margin-bottom:16px}
+.panel-title{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:20px;display:flex;align-items:center;gap:8px}
+.panel-title span{font-size:16px}
+
+/* Inputs */
+label{display:block;font-size:12px;font-weight:500;color:var(--muted);letter-spacing:.5px;text-transform:uppercase;margin-bottom:7px}
+textarea,input[type=number],select{
+  width:100%;background:#0d0d16;border:1px solid var(--border);border-radius:10px;
+  color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;padding:12px 14px;
+  outline:none;appearance:none;transition:border-color .2s;
+}
+textarea{resize:none;height:90px;line-height:1.6}
+textarea:focus,input:focus,select:focus{border-color:rgba(255,92,53,.5)}
+select option{background:#15151f}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.field{margin-bottom:18px}
+.hint{font-size:12px;color:var(--muted);margin-top:6px}
+
+/* Checkboxes */
+.checks{display:flex;gap:12px;flex-wrap:wrap}
+.check-item{display:flex;align-items:center;gap:7px;font-size:13px;cursor:pointer;padding:8px 14px;background:#0d0d16;border:1px solid var(--border);border-radius:8px;transition:border-color .2s}
+.check-item:has(input:checked){border-color:rgba(255,92,53,.5);background:rgba(255,92,53,.05)}
+.check-item input{accent-color:var(--accent);width:14px;height:14px}
+
+/* CTA Button */
+.btn-main{
+  width:100%;padding:16px;background:linear-gradient(135deg,var(--accent),var(--accent2));
+  color:#fff;border:none;border-radius:12px;font-family:'Syne',sans-serif;font-size:15px;
+  font-weight:700;letter-spacing:.5px;cursor:pointer;transition:opacity .2s,transform .15s;
+}
+.btn-main:hover{opacity:.9;transform:translateY(-1px)}
+.btn-main:disabled{opacity:.45;cursor:not-allowed;transform:none}
+
+/* Loader */
+.loader{text-align:center;padding:60px 20px}
+.spin{width:44px;height:44px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 16px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loader p{color:var(--muted);font-size:13px}
+
+/* Results */
+.results-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.results-bar h2{font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:700}
+.count-badge{background:var(--accent);color:#fff;font-size:11px;font-weight:700;padding:4px 12px;border-radius:99px}
+
+/* Influencer card */
+.inf{
+  background:var(--card);border:1px solid var(--border);border-radius:16px;
+  padding:22px 24px;margin-bottom:12px;display:flex;gap:20px;align-items:flex-start;
+  transition:border-color .2s,transform .2s;animation:up .35s ease both;
+}
+.inf:hover{border-color:rgba(255,92,53,.3);transform:translateY(-2px)}
+@keyframes up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+
+.inf-rank{font-family:'Syne',sans-serif;font-size:28px;font-weight:800;color:var(--faint);min-width:32px;padding-top:4px}
+.inf-body{flex:1;min-width:0}
+.inf-head{display:flex;align-items:center;gap:10px;margin-bottom:6px;flex-wrap:wrap}
+.avatar{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:700;font-size:14px;flex-shrink:0}
+.username{font-family:'Syne',sans-serif;font-size:15px;font-weight:700}
+.cat-tag{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:3px 9px;border-radius:4px;background:var(--faint);color:var(--muted)}
+.inf-bio{font-size:13px;color:var(--muted);margin-bottom:10px;line-height:1.55}
+.inf-caption{font-size:12px;color:#3d3d55;font-style:italic;border-left:2px solid var(--border);padding-left:10px;margin-bottom:12px;line-height:1.5}
+.meta-row{display:flex;gap:10px;flex-wrap:wrap}
+.meta{background:#0d0d16;border:1px solid var(--border);border-radius:6px;padding:5px 11px;font-size:12px;color:var(--muted)}
+.meta b{color:var(--text)}
+
+/* Score column */
+.score-col{text-align:center;min-width:80px;flex-shrink:0}
+.score-ring{position:relative;width:72px;height:72px;margin:0 auto 6px}
+.score-ring svg{transform:rotate(-90deg)}
+.score-ring .track{stroke:var(--faint)}
+.score-ring .fill{stroke-linecap:round;transition:stroke-dashoffset .6s ease}
+.score-inner{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.score-num{font-family:'Syne',sans-serif;font-size:15px;font-weight:800;line-height:1}
+.score-pct{font-size:9px;color:var(--muted)}
+.match-word{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase}
+
+.error{background:#1a0808;border:1px solid #3d1010;border-radius:12px;padding:18px;color:var(--red);font-size:14px;text-align:center;margin-top:16px}
+
+/* Detected niche banner */
+.niche-banner{background:rgba(74,158,255,.07);border:1px solid rgba(74,158,255,.2);border-radius:10px;padding:12px 16px;font-size:13px;color:var(--blue);margin-bottom:16px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">AI-powered</div>
+    <h1>Find your<br/><em>perfect</em> influencer</h1>
+    <p class="sub">Describe your product, set your follower target, pick a region — we auto-discover and rank the best matches.</p>
+  </header>
+
+  <!-- Input form -->
+  <div id="form-section">
+    <div class="panel">
+      <div class="panel-title"><span>📝</span> Your product</div>
+      <div class="field">
+        <label>Product / brand description</label>
+        <textarea id="brandDesc" placeholder="e.g. We sell organic plant-based protein supplements for fitness lovers who care about clean ingredients and sustainable living..."></textarea>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-title"><span>🎯</span> Influencer criteria</div>
+      <div class="grid2" style="margin-bottom:18px">
+        <div class="field" style="margin-bottom:0">
+          <label>Target follower count</label>
+          <input type="number" id="targetFollowers" value="10000" min="100"/>
+          <div class="hint">Engine finds influencers closest to this number</div>
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label>Follower range tolerance</label>
+          <select id="tolerance">
+            <option value="20">± 20% (tight)</option>
+            <option value="50" selected>± 50% (flexible)</option>
+            <option value="100">± 100% (very wide)</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid2" style="margin-bottom:18px">
+        <div class="field" style="margin-bottom:0">
+          <label>Language / region</label>
+          <select id="region">
+            <option>Indian (Hindi / English)</option>
+            <option selected>English (Global)</option>
+            <option>French</option>
+            <option>Spanish</option>
+            <option>Arabic</option>
+          </select>
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label>Niche category</label>
+          <select id="niche">
+            <option value="auto">Auto-detect from product</option>
+            <option value="fitness">Fitness & health</option>
+            <option value="food">Food & cooking</option>
+            <option value="travel">Travel</option>
+            <option value="fashion">Fashion & beauty</option>
+            <option value="beauty">Beauty & skincare</option>
+            <option value="tech">Tech & gadgets</option>
+            <option value="lifestyle">Lifestyle</option>
+          </select>
+        </div>
+      </div>
+      <div class="field" style="margin-bottom:0">
+        <label style="margin-bottom:10px">Rank results by</label>
+        <div class="checks">
+          <label class="check-item"><input type="checkbox" value="followers" checked/> Closest followers</label>
+          <label class="check-item"><input type="checkbox" value="views" checked/> Most views/likes</label>
+          <label class="check-item"><input type="checkbox" value="engagement"/> Engagement rate</label>
+          <label class="check-item"><input type="checkbox" value="activity"/> Post activity</label>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn-main" id="matchBtn" onclick="runMatch()">🔍 Find best influencers</button>
+    <div id="error-box"></div>
+  </div>
+
+  <!-- Results section -->
+  <div id="results-section" style="margin-top:32px"></div>
+</div>
+
+<script>
+const BACKEND = 'http://localhost:5000'; // Change to your deployed backend URL
+
+// Demo data for preview (used when backend is not running)
+const DEMO = [
+  {rank:1,username:"fitlife_ananya",bio:"Plant-based athlete · Delhi · Sharing clean eating & workout tips daily 💪🌱",captions_preview:["Morning workout done! Fueled by clean plant protein today 🥗","Plant-based gains are REAL. Don't let anyone tell you otherwise."],follower_count:11200,avg_likes:3800,engagement_rate:33.9,category:"fitness",composite_score:96,nlp_match:94,follower_score:98,color:"#1a3a5c"},
+  {rank:2,username:"healthybowls_riya",bio:"Nutritionist · Mumbai · High-protein clean recipes for busy people 🌿",captions_preview:["Meal prep Sunday: 5 high protein bowls in 30 mins","Why I switched to plant protein and never looked back 🌱"],follower_count:9400,avg_likes:2600,engagement_rate:27.7,category:"health",composite_score:89,nlp_match:88,follower_score:91,color:"#1a3d2b"},
+  {rank:3,username:"gymrat_karthik",bio:"Certified trainer · Bangalore · Bodybuilding, supplements & gym lifestyle 🏋️",captions_preview:["Post-workout shake time. Keeping it clean 💪","The supplement stack I actually trust — no sponsored junk"],follower_count:12800,avg_likes:5100,engagement_rate:39.8,category:"fitness",composite_score:82,nlp_match:79,follower_score:84,color:"#3a1a2b"},
+  {rank:4,username:"wellnesswala",bio:"Ayurveda meets modern fitness · Chennai · Holistic health content 🧘",captions_preview:["Holistic recovery: sleep, nutrition, movement","Why protein quality matters more than quantity"],follower_count:7100,avg_likes:1400,engagement_rate:19.7,category:"wellness",composite_score:61,nlp_match:65,follower_score:71,color:"#1a2a3a"},
+  {rank:5,username:"snacktime_rahul",bio:"Food blogger · Hyderabad · Street food, recipes & restaurant reviews 🍜",captions_preview:["Street food Sundays in Hyderabad ❤️","This recipe took 10 mins and tasted incredible"],follower_count:13500,avg_likes:5800,engagement_rate:43.0,category:"food",composite_score:34,nlp_match:28,follower_score:65,color:"#2a1a0a"},
+];
+
+function scoreColor(s){
+  if(s>=80) return {stroke:'#22c97a',word:'Excellent'};
+  if(s>=60) return {stroke:'#4a9eff',word:'Good'};
+  if(s>=40) return {stroke:'#f5c842',word:'Fair'};
+  return {stroke:'#e84545',word:'Low'};
+}
+
+function fmtNum(n){
+  if(n>=1000000) return (n/1000000).toFixed(1)+'M';
+  if(n>=1000) return (n/1000).toFixed(0)+'K';
+  return n;
+}
+
+function initials(u){return u.slice(0,2).toUpperCase()}
+
+function ringHTML(score, color){
+  const r=28, circ=2*Math.PI*r, offset=circ*(1-score/100);
+  return `<svg width="72" height="72" viewBox="0 0 72 72">
+    <circle class="track" cx="36" cy="36" r="${r}" fill="none" stroke-width="5"/>
+    <circle class="fill" cx="36" cy="36" r="${r}" fill="none" stroke="${color}" stroke-width="5"
+      stroke-dasharray="${circ}" stroke-dashoffset="${offset}"/>
+  </svg>`;
+}
+
+function cardHTML(inf, i){
+  const sc = scoreColor(inf.composite_score);
+  const delay = i * 0.07;
+  const av = DEMO.find(d=>d.username===inf.username);
+  const color = av ? av.color : '#1a1a2a';
+  return `
+  <div class="inf" style="animation-delay:${delay}s">
+    <div class="inf-rank">${String(i+1).padStart(2,'0')}</div>
+    <div class="inf-body">
+      <div class="inf-head">
+        <div class="avatar" style="background:${color};color:#aaa">${initials(inf.username)}</div>
+        <div class="username">@${inf.username}</div>
+        <span class="cat-tag">${inf.category}</span>
+      </div>
+      <div class="inf-bio">${inf.bio||'No bio available'}</div>
+      ${inf.captions_preview&&inf.captions_preview[0]?`<div class="inf-caption">"${inf.captions_preview[0]}"</div>`:''}
+      <div class="meta-row">
+        <div class="meta">👥 <b>${fmtNum(inf.follower_count)}</b> followers</div>
+        <div class="meta">❤️ <b>${fmtNum(inf.avg_likes)}</b> avg likes</div>
+        <div class="meta">📈 <b>${inf.engagement_rate}%</b> engagement</div>
+        <div class="meta">🎯 Follower fit <b>${inf.follower_score}%</b></div>
+      </div>
+    </div>
+    <div class="score-col">
+      <div class="score-ring">
+        ${ringHTML(inf.composite_score, sc.stroke)}
+        <div class="score-inner">
+          <div class="score-num" style="color:${sc.stroke}">${inf.composite_score}</div>
+          <div class="score-pct">/ 100</div>
+        </div>
+      </div>
+      <div class="match-word" style="color:${sc.stroke}">${sc.word}</div>
+    </div>
+  </div>`;
+}
+
+async function runMatch(){
+  const brandDesc = document.getElementById('brandDesc').value.trim();
+  const target    = document.getElementById('targetFollowers').value;
+  const tolerance = document.getElementById('tolerance').value;
+  const region    = document.getElementById('region').value;
+  const niche     = document.getElementById('niche').value;
+  const rankBy    = [...document.querySelectorAll('.check-item input:checked')].map(c=>c.value);
+
+  document.getElementById('error-box').innerHTML='';
+
+  if(!brandDesc){
+    document.getElementById('error-box').innerHTML='<div class="error">⚠️ Please describe your product first.</div>';
+    return;
+  }
+
+  const btn = document.getElementById('matchBtn');
+  btn.disabled=true;
+  btn.textContent='⏳ Discovering influencers...';
+
+  const out = document.getElementById('results-section');
+  out.innerHTML=`<div class="loader"><div class="spin"></div><p>Scraping hashtags & running NLP similarity matching…</p></div>`;
+
+  try {
+    // Try real backend first
+    let results, nicheDetected;
+    try {
+      const res = await fetch(`${BACKEND}/api/match`,{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({brand_description:brandDesc,target_followers:Number(target),tolerance_pct:Number(tolerance),region,niche,rank_by:rankBy})
+      });
+      const data = await res.json();
+      results = data.results;
+      nicheDetected = data.niche_detected;
+    } catch(e) {
+      // Backend not running — use demo data
+      await new Promise(r=>setTimeout(r,2000));
+      results = DEMO;
+      nicheDetected = 'fitness (demo mode)';
+    }
+
+    btn.disabled=false;
+    btn.textContent='🔍 Find best influencers';
+
+    let html = `<div class="niche-banner">🔎 Niche detected: <b>${nicheDetected}</b> — searching hashtags & ranking by content similarity + follower proximity</div>`;
+    html += `<div class="results-bar"><h2>🎯 Ranked matches</h2><span class="count-badge">${results.length} found</span></div>`;
+    html += results.map((inf,i)=>cardHTML(inf,i)).join('');
+    out.innerHTML = html;
+
+  } catch(err){
+    btn.disabled=false;
+    btn.textContent='🔍 Find best influencers';
+    out.innerHTML=`<div class="error">Something went wrong: ${err.message}</div>`;
+  }
+}
+</script>
+</body>
+</html>
